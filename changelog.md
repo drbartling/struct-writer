@@ -1,5 +1,9 @@
 # struct-writer Change Log
 
+## Unreleased
+
+- Read a group's tag at its `offset` in the Scala renderer instead of always at byte 0
+
 ## 0.10.1
 
 - Bring support back in for python 3.10

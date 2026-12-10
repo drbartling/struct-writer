@@ -630,6 +630,8 @@ class Group(DefinedType):
     """
 
     members: list[GroupMember]
+    # Byte position of the tag within the group's data
+    offset: int = 0
 
     @classmethod
     def from_definitions(
@@ -651,6 +653,7 @@ class Group(DefinedType):
             description=group_definition["description"],
             size=group_definition["size"],
             members=members,
+            offset=group_definition.get("offset", 0),
         )
 
     @override
