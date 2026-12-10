@@ -706,19 +706,25 @@ def _render_group_decoder(
     definitions: dict[str, DefinedType],
 ) -> str:
     """Render the decode object for a group with variantName and variantPath."""
+    offset = group.offset
+    tag_end = offset + group.size
     tag_readers = {
-        BYTES_1: "    val tag = bytes(0) & 0xFF\n",
-        BYTES_2: "    val tag = BinaryUtils.bytesToUint16LE(bytes, 0)\n",
-        BYTES_4: "    val tag = BinaryUtils.bytesToUint32LE(bytes, 0).toInt\n",
+        BYTES_1: f"    val tag = bytes({offset}) & 0xFF\n",
+        BYTES_2: f"    val tag = BinaryUtils.bytesToUint16LE(bytes, {offset})\n",
+        BYTES_4: f"    val tag = BinaryUtils.bytesToUint32LE(bytes, {offset}).toInt\n",
     }
 
     s = f"object {group_name} {{\n"
     s += f"  def decode(bytes: Array[Byte], streamPositionHead: Long): Try[{group_name}] = {{\n"
-    s += f'    if (bytes.length < {group.size}) return Failure(new Exception("Insufficient bytes for tag"))\n'
+    s += f'    if (bytes.length < {tag_end}) return Failure(new Exception("Insufficient bytes for tag"))\n'
     s += tag_readers.get(
-        group.size, f"    val tag = bytes({group.size - 1}) & 0xFF\n"
+        group.size, f"    val tag = bytes({tag_end - 1}) & 0xFF\n"
     )
-    s += f"    val structureBytes = bytes.drop({group.size})\n"
+    if offset:
+        # The tag sits inside the data: remove it and keep the bytes around it
+        s += f"    val structureBytes = bytes.take({offset}) ++ bytes.drop({tag_end})\n"
+    else:
+        s += f"    val structureBytes = bytes.drop({group.size})\n"
     s += "    tag match {\n"
 
     sorted_members = sorted(group.members, key=lambda m: m.value)

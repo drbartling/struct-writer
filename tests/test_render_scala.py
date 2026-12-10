@@ -236,11 +236,57 @@ def test_render_small_group() -> None:
         in result
     )
     assert "val tag = BinaryUtils.bytesToUint16LE(bytes, 0)" in result
+    assert "val structureBytes = bytes.drop(2)" in result
     # Check match cases for group members
     assert "case 1 => cmd_reset.decode" in result
     assert "case 2 => cmd_temperature_set.decode" in result
     # Check member structures extend the group
     assert "extends commands with JsonSerializable" in result
+
+
+def test_render_group_with_offset() -> None:
+    """The tag is read at the group's offset and removed from the payload."""
+    definitions = {
+        "file": {
+            "brief": "A brief file description",
+            "description": "Longer prose describing what to find in the file",
+        },
+        "subsystem": {
+            "description": "Subsystem error",
+            "display_name": "Subsystem",
+            "type": "group",
+            "size": 1,
+            "offset": 3,
+        },
+        "subsystem_ble": {
+            "description": "BLE subsystem",
+            "display_name": "BLE",
+            "type": "structure",
+            "size": 7,
+            "members": [
+                {
+                    "name": "ble_error",
+                    "size": 7,
+                    "type": "uint",
+                    "description": "BLE error",
+                },
+            ],
+            "groups": {
+                "subsystem": {
+                    "value": 0x10,
+                    "name": "ble_error",
+                },
+            },
+        },
+    }
+    template = default_template_scala.default_template()
+    result = render_scala.render_file(
+        definitions, template, Path("my_file.scala")
+    )
+    assert "if (bytes.length < 4) return Failure" in result
+    assert "val tag = bytes(3) & 0xFF" in result
+    assert "val structureBytes = bytes.take(3) ++ bytes.drop(4)" in result
+    assert "case 16 => subsystem_ble.decode(structureBytes" in result
 
 
 def test_render_bitfield() -> None:
