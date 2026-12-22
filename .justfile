@@ -44,4 +44,4 @@ setup:
 # update pinned GitHub Actions in .github/workflows to their latest version
 update-actions:
     @uv run python scripts/update_github_actions.py
-    @pre-commit  pre-commit autoupdate
+    @pre-commit autoupdate
