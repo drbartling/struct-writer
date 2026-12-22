@@ -63,6 +63,8 @@ use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
 
+use log::debug;
+
 }
 """
     assert expected == result
@@ -124,6 +126,8 @@ use heapless::String;
 use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
+
+use log::debug;
 
 pub type temperature_units_slice = [u8;  1];
 // Temperature units
@@ -240,6 +244,8 @@ use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
 
+use log::debug;
+
 pub type cmd_temperature_set_slice = [u8;  3];
 // Request temperature change
 // Request a change in temperature
@@ -336,6 +342,8 @@ use heapless::String;
 use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
+
+use log::debug;
 
 }
 """
@@ -442,6 +450,8 @@ use heapless::String;
 use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
+
+use log::debug;
 
 
 pub type commands_slice = [u8;  5];
@@ -727,6 +737,8 @@ use heapless::String;
 use serde::{Serialize, Deserialize};
 #[cfg(feature = "serde")]
 use serde_big_array::BigArray;
+
+use log::debug;
 
 pub type cmd_temperature_set_slice = [u8;  2];
 // Request temperature change

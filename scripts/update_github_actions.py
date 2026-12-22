@@ -14,6 +14,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 PROJECT_ROOT_DIR = Path(__file__).resolve().parent.parent
 WORKFLOWS_DIR = PROJECT_ROOT_DIR / ".github" / "workflows"
@@ -83,7 +84,7 @@ def tag_commit(repo: str, tag: str) -> str | None:
     return ref["object"]["sha"]
 
 
-def api_get(path: str) -> object:
+def api_get(path: str) -> Any:  # noqa: ANN401
     request = urllib.request.Request(f"https://api.github.com{path}")
     request.add_header("Accept", "application/vnd.github+json")
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")

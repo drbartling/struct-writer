@@ -541,7 +541,7 @@ def _get_structure_fields(
     if type_name not in definitions:
         return None
     structure = definitions[type_name]
-    if not hasattr(structure, "members"):
+    if not isinstance(structure, Structure):
         return None
     return {m.name: (m.type, m.size) for m in structure.members}
 
